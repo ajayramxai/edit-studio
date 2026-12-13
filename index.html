@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit Studio</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Edit Studio">
+<meta name="theme-color" content="#0A0B0E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400..800&family=Montserrat:wght@400..800&family=Playfair+Display:wght@400..800&family=Poppins:wght@400;600;700&display=swap">
+<style>
+/* Layout: edit-suite intake. Left = four-step brief (clip, brand, look, details). Right = sticky phone preview that plays the raw clip with the brand's caption colour and font. Job monitor and past jobs follow. Same dark tokens as achievercoachmedia.com. */
+:root{
+  --ink:#0A0B0E; --panel:#13151A; --panel-2:#1A1D24; --line:#262A33; --line-2:#343945;
+  --fg:#F2F0EC; --muted:#9097A3; --dim:#586070;
+  --rec:#FF4D2E; --rec-2:#FF8A3D; --rec-soft:rgba(255,77,46,.14); --ok:#5FD39A; --gold:#FFD84D;
+  --brand:linear-gradient(90deg,var(--rec),var(--rec-2));
+  --display:"Instrument Serif",Georgia,serif;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --b1:#FFFFFF; --b2:#FF8A3D; --bfont:"Geist";
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ink);color:var(--fg);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px}
+h1,h2,h3,p{margin:0} h1,h2,h3{font-weight:500;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font:500 11.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.serif{font-family:var(--display);font-style:italic;font-weight:400}
+.grad{background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+:focus-visible{outline:2px solid var(--rec);outline-offset:3px;border-radius:8px}
+.top{position:sticky;top:0;z-index:20;background:rgba(10,11,14,.8);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--rec);box-shadow:0 0 12px var(--rec)}
+.eng{margin-left:auto;display:flex;align-items:center;gap:8px}
+.eng i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.eng.on i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.eng.off i{background:var(--gold)}
+.hero{padding-block:44px 26px;display:grid;gap:16px}
+.hero h1{font-size:clamp(38px,6vw,72px);line-height:1;letter-spacing:-.035em;max-width:16ch}
+.lede{color:var(--muted);max-width:60ch;font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start;padding-bottom:48px}
+fieldset{border:0;margin:0 0 26px;padding:0;min-width:0}
+legend{padding:0;width:100%;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line-2);padding-bottom:10px;margin-bottom:16px}
+legend b{font:500 12px var(--mono);color:var(--rec-2)}
+legend span{font-size:24px;letter-spacing:-.02em}
+.drop{display:grid;place-items:center;gap:8px;text-align:center;border:1.5px dashed var(--line-2);border-radius:18px;padding:34px 20px;background:var(--panel);cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--rec-2);background:var(--panel-2)}
+.drop strong{font-size:18px;font-weight:500}
+.drop span{color:var(--muted);font-size:14px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f{display:grid;gap:6px;margin-bottom:14px;min-width:0}
+.f label,.f .lab{font-size:13.5px;color:var(--muted)}
+.f input[type=text],.f select,.f textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.f textarea{min-height:84px;resize:vertical}
+.f input::placeholder,.f textarea::placeholder{color:var(--dim)}
+.col{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px 6px 6px}
+.col input[type=color]{width:38px;height:34px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
+.col code{font:500 13px var(--mono);color:var(--muted)}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.look{position:relative}
+.look input{position:absolute;opacity:0;width:1px;height:1px}
+.look label{display:grid;gap:4px;height:100%;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px;cursor:pointer;transition:border-color .15s,background .15s}
+.look label b{font-weight:500;font-size:15.5px}
+.look label small{color:var(--muted);font-size:13px;line-height:1.4}
+.look input:checked+label{border-color:var(--rec-2);background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--rec-2)}
+.look input:focus-visible+label{outline:2px solid var(--rec);outline-offset:2px}
+.seg{display:inline-grid;grid-auto-flow:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{padding:8px 14px;border-radius:9px;font-size:13.5px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.seg input:checked+label{background:var(--fg);color:var(--ink);font-weight:500}
+.seg input:focus-visible+label{outline:2px solid var(--rec);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--muted)}
+.chk input{margin-top:4px;accent-color:var(--rec-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:13px 24px;font:500 15px var(--sans);border:0;cursor:pointer;text-decoration:none;transition:transform .2s}
+.btn-primary{background:var(--fg);color:var(--ink)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-ghost{background:transparent;color:var(--fg);border:1px solid var(--line-2);padding:9px 16px;font-size:13.5px}
+.err{color:#FFB3A3;font-size:14px;margin-top:10px}
+.side{position:sticky;top:76px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;gap:14px;justify-items:center}
+.phone{position:relative;width:230px;max-width:100%;aspect-ratio:9/16;border-radius:30px;background:#07080A;border:1px solid var(--line-2);box-shadow:0 22px 50px -22px rgba(0,0,0,.9)}
+.scr{position:absolute;inset:5px;border-radius:25px;overflow:hidden;background:linear-gradient(180deg,#23262D,#14161B)}
+.scr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scr .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:13px;padding:20px}
+.hookbox{position:absolute;left:14px;right:14px;top:26px;text-align:center;padding:8px;border-radius:12px;background:rgba(10,11,14,.72);border:1px solid rgba(255,255,255,.16);font:700 15px/1.15 var(--bfont),var(--sans);color:var(--b1)}
+.hookbox em{font-style:normal;color:var(--b2)}
+.cap{position:absolute;left:10px;right:10px;bottom:20%;text-align:center;font:800 19px/1.1 var(--bfont),var(--sans);color:var(--b1);text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.cap em{font-style:normal;color:var(--b2)}
+.sum{width:100%;display:grid;gap:6px}
+.sum div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sum div span:last-child{color:var(--fg);text-align:right;min-width:0;overflow-wrap:anywhere}
+.sum div span:first-child{color:var(--muted)}
+.fine{font-size:12.5px;color:var(--dim)}
+.job{border:1px solid var(--line-2);background:var(--panel);border-radius:24px;padding:24px;display:grid;gap:18px;margin-bottom:40px}
+.jobhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;justify-content:space-between}
+.jobhead h2{font-size:30px;letter-spacing:-.025em}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--panel-2);color:var(--muted)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.pill.editing{color:var(--rec-2)} .pill.editing i{background:var(--rec-2);animation:pulse 1.1s ease-in-out infinite}
+.pill.done{color:var(--ok)} .pill.done i{background:var(--ok)}
+.pill.failed,.pill.stopped,.pill.waiting{color:var(--gold)} .pill.failed i,.pill.stopped i,.pill.waiting i{background:var(--gold)}
+@keyframes pulse{50%{opacity:.25}}
+.stat{font:400 26px/1.2 var(--display);font-style:italic}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--muted);font-size:14px}
+.meta b{color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:3px;background:var(--panel-2);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:40%;background:var(--brand);border-radius:2px;animation:slide 1.6s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.players{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:22px;justify-content:center}
+.players figure{margin:0;display:grid;gap:8px}
+.players video{width:100%;aspect-ratio:9/16;background:#000;border-radius:18px;border:1px solid var(--line-2)}
+.notes{white-space:pre-wrap;color:var(--muted);font-size:14.5px;border-top:1px solid var(--line);padding-top:14px}
+.path{font:400 12.5px var(--mono);color:var(--dim);overflow-wrap:anywhere;user-select:all}
+.hist{padding-bottom:70px;display:grid;gap:12px}
+.hist h2{font-size:26px;letter-spacing:-.02em}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer}
+.hrow:hover{border-color:var(--line-2)}
+.hrow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow small{color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.row{grid-template-columns:minmax(0,1fr)}.players{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.demobar{background:#1b1410;color:#f3e7d8;font-size:14px;line-height:1.5;padding:10px 20px;text-align:center;border-bottom:1px solid #3a2a20}
+.demobar a{color:#ff8a3d}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="logo"><i></i>Edit Studio</span>
+  <span class="mono" id="tagline">Prototype · runs on this Mac</span>
+  <span class="eng" id="eng"><i></i><span class="mono" id="engt">Checking editor</span></span>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="mono">Achiever Coach Media · short-form</span>
+    <h1>Upload a raw clip. Get a <span class="serif grad">finished Reel.</span></h1>
+    <p class="lede">Tell us your brand, pick a look, and the editor cuts, captions and designs the graphics around what you actually say in the clip. No fixed template.</p>
+  </section>
+
+  <section class="job" id="job" hidden aria-live="polite">
+    <div class="jobhead">
+      <div><span class="mono" id="jid"></span><h2 id="jtitle"></h2></div>
+      <span class="pill" id="jpill"><i></i><span id="jstate"></span></span>
+    </div>
+    <p class="stat" id="jstat"></p>
+    <div class="bar" id="jbar"><i></i></div>
+    <div class="meta"><span>Elapsed <b id="jel">0:00</b></span><span>Look <b id="jlook"></b></span><span>Niche <b id="jniche"></b></span></div>
+    <div class="players" id="players" hidden>
+      <figure><span class="mono">Raw</span><video id="vraw" controls playsinline preload="metadata"></video></figure>
+      <figure><span class="mono">Edited</span><video id="vfin" controls playsinline preload="metadata"></video></figure>
+    </div>
+    <p class="notes" id="jnotes" hidden></p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button class="btn btn-ghost" type="button" id="jstop" hidden>Stop this edit</button>
+      <button class="btn btn-ghost" type="button" id="jnew">Start another video</button>
+    </div>
+    <p class="path" id="jpath"></p>
+  </section>
+
+  <form class="grid" id="form" novalidate>
+    <div>
+      <fieldset>
+        <legend><b>01</b><span>Your clip</span></legend>
+        <label class="drop" id="drop" for="file">
+          <strong id="dname">Drop a raw video here, or click to choose</strong>
+          <span id="dsub">One talking-head clip, vertical, up to about 3 minutes. MP4 or MOV.</span>
+          <input type="file" id="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend><b>02</b><span>Your brand</span></legend>
+        <div class="row">
+          <div class="f"><label for="brand">Brand or name</label><input type="text" id="brand" placeholder="Dr. Maya Patel" maxlength="80"></div>
+          <div class="f"><label for="niche">Niche, in a few words</label><input type="text" id="niche" placeholder="Dentist teaching patients about implants" maxlength="120"></div>
+        </div>
+        <div class="row">
+          <div class="f"><span class="lab">Main text colour</span><div class="col"><input type="color" id="primary" value="#FFFFFF" aria-label="Main text colour"><code id="primaryv">#FFFFFF</code></div></div>
+          <div class="f"><span class="lab">Accent colour (key words)</span><div class="col"><input type="color" id="accent" value="#FF8A3D" aria-label="Accent colour"><code id="accentv">#FF8A3D</code></div></div>
+        </div>
+        <div class="row">
+          <div class="f"><label for="font">Font</label><select id="font">
+            <option>Geist</option><option>Inter</option><option>Montserrat</option><option>Poppins</option><option>Anton</option><option>Bebas Neue</option><option>Playfair Display</option><option>Instrument Serif</option>
+          </select></div>
+          <div class="f"><label for="handle">Instagram handle (optional)</label><input type="text" id="handle" placeholder="@yourhandle" maxlength="60"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><b>03</b><span>The look</span></legend>
+        <div class="looks">
+          <div class="look"><input type="radio" name="style" id="s-auto" value="auto" checked><label for="s-auto"><b>Editor’s choice</b><small>The editor reads your clip and niche, then picks the look that fits.</small></label></div>
+          <div class="look"><input type="radio" name="style" id="s-premium" value="premium"><label for="s-premium"><b>Premium talking head</b><small>Rotating layouts, rebuilt UI graphics, something new every second.</small></label></div>
+          <div class="look"><input type="radio" name="style" id="s-minimal" value="minimal"><label for="s-minimal"><b>Clean minimal</b><small>Glass hook box, a few small graphics, calm zooms.</small></label></div>
+          <div class="look"><input type="radio" name="style" id="s-behind" value="behind"><label for="s-behind"><b>Words behind you</b><small>Giant key words behind the speaker, glass cards beside the face.</small></label></div>
+          <div class="look"><input type="radio" name="style" id="s-split" value="split"><label for="s-split"><b>Split-screen explainer</b><small>You below, images and screen recordings above.</small></label></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><b>04</b><span>Details</span></legend>
+        <div class="row">
+          <div class="f"><span class="lab">Energy</span><div class="seg">
+            <input type="radio" name="energy" id="e-calm" value="calm"><label for="e-calm">Calm</label>
+            <input type="radio" name="energy" id="e-bal" value="balanced" checked><label for="e-bal">Balanced</label>
+            <input type="radio" name="energy" id="e-high" value="high"><label for="e-high">High</label>
+          </div></div>
+          <div class="f"><span class="lab">Length</span><div class="seg">
+            <input type="radio" name="length" id="l-full" value="full" checked><label for="l-full">Keep it all</label>
+            <input type="radio" name="length" id="l-60" value="under60"><label for="l-60">Under 60 s</label>
+            <input type="radio" name="length" id="l-30" value="under30"><label for="l-30">Under 30 s</label>
+          </div></div>
+        </div>
+        <div class="row">
+          <div class="f"><label for="hook">Hook title on screen (optional)</label><input type="text" id="hook" placeholder="Leave empty to use your first line" maxlength="120"></div>
+          <div class="f"><label for="cta">Call to action (optional)</label><input type="text" id="cta" placeholder="Comment “SMILE” for the guide" maxlength="80"></div>
+        </div>
+        <div class="f"><label class="chk"><input type="checkbox" id="music"><span>Add a quiet music bed. Leave off unless the channel is cleared for our licensed library.</span></label></div>
+        <div class="f"><label for="notes">Anything else the editor should know (optional)</label><textarea id="notes" maxlength="1500" placeholder="Words to emphasise, things to cut, how formal the brand is…"></textarea></div>
+        <button class="btn btn-primary" type="submit" id="go">Edit my video</button>
+        <p class="err" id="err" hidden></p>
+      </fieldset>
+    </div>
+
+    <aside class="side" aria-label="Brand preview">
+      <span class="mono">Live brand preview</span>
+      <div class="phone"><div class="scr">
+        <div class="empty" id="empty">Your clip plays here once you choose it</div>
+        <video id="pv" muted loop playsinline hidden></video>
+        <div class="hookbox" id="phook">Your hook <em>goes here</em></div>
+        <div class="cap" id="pcap">captions in <em>your</em> brand</div>
+      </div></div>
+      <div class="sum">
+        <div><span>Clip</span><span id="sclip">Not chosen</span></div>
+        <div><span>Look</span><span id="slook">Editor’s choice</span></div>
+        <div><span>Font</span><span id="sfont">Geist</span></div>
+      </div>
+      <p class="fine">The preview only shows colour and font. The real edit is designed line by line.</p>
+    </aside>
+  </form>
+
+  <section class="hist" id="hist" hidden>
+    <h2>Past edits</h2>
+    <div id="hlist" style="display:grid;gap:8px"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var LOOKS={auto:'Editor’s choice',premium:'Premium talking head',minimal:'Clean minimal',behind:'Words behind you',split:'Split-screen explainer'};
+var STATE={editing:'Editing',done:'Done',failed:'Stopped early',stopped:'Not running',waiting:'Saved'};
+var file=null,current=null,timer=null,engineOn=false;
+var DEMO=/github\.io$/.test(location.hostname)||/[?&]demo\b/.test(location.search)||location.protocol==='file:';
+
+/* engine light */
+if(DEMO){
+  $('#eng').className='eng on';$('#engt').textContent='Live demo';$('#tagline').textContent='Live demo · sample result';
+  var bn=document.createElement('div');bn.className='demobar';
+  bn.innerHTML='<b>Live demo.</b> Try the form and preview your clip; it stays in your browser and is never uploaded. Pressing <b>Edit my video</b> shows a sample result made by the same engine. The real editor runs on your own computer with Claude Code: <a href="https://github.com/ajayramxai/edit-studio">see the code</a>.';
+  document.body.insertBefore(bn,document.body.firstChild);
+} else
+fetch('/api/health').then(function(r){return r.json()}).then(function(h){
+  engineOn=!!h.engine;
+  $('#eng').className='eng '+(engineOn?'on':'off');
+  $('#engt').textContent=engineOn?'Editor connected':'Editor not found';
+}).catch(function(){$('#engt').textContent='Server offline'});
+
+/* clip */
+var drop=$('#drop'),fin=$('#file'),pv=$('#pv');
+function setFile(f){
+  if(!f)return;
+  if(!/^video\//.test(f.type)&&!/\.(mp4|mov|m4v|webm)$/i.test(f.name)){showErr('That file is not a video. Choose an MP4 or MOV.');return}
+  file=f;hideErr();
+  $('#dname').textContent=f.name;
+  $('#dsub').textContent=(f.size/1048576).toFixed(1)+' MB · click to change';
+  $('#sclip').textContent=f.name;
+  try{pv.src=URL.createObjectURL(f);pv.hidden=false;$('#empty').hidden=true;pv.play().catch(function(){})}catch(e){}
+}
+fin.addEventListener('change',function(){setFile(fin.files[0])});
+['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){setFile(e.dataTransfer.files[0])});
+
+/* live brand preview */
+function val(n){var el=document.querySelector('input[name="'+n+'"]:checked');return el?el.value:''}
+function paint(){
+  var r=document.documentElement.style;
+  r.setProperty('--b1',$('#primary').value);r.setProperty('--b2',$('#accent').value);
+  r.setProperty('--bfont','"'+$('#font').value+'"');
+  $('#primaryv').textContent=$('#primary').value.toUpperCase();
+  $('#accentv').textContent=$('#accent').value.toUpperCase();
+  $('#sfont').textContent=$('#font').value;
+  $('#slook').textContent=LOOKS[val('style')];
+  var h=$('#hook').value.trim(),w=h.split(/\s+/);
+  var ph=$('#phook');ph.textContent='';
+  if(h){var last=w.pop();ph.appendChild(document.createTextNode(w.join(' ')+' '));var em=document.createElement('em');em.textContent=last;ph.appendChild(em)}
+  else{ph.appendChild(document.createTextNode('Your hook '));var e2=document.createElement('em');e2.textContent='goes here';ph.appendChild(e2)}
+}
+$('#form').addEventListener('input',paint);
+paint();
+
+/* submit */
+function showErr(t){var e=$('#err');e.textContent=t;e.hidden=false}
+function hideErr(){$('#err').hidden=true}
+$('#form').addEventListener('submit',function(e){
+  e.preventDefault();hideErr();
+  if(!file&&!DEMO){showErr('Choose a video first.');return}
+  if(!$('#niche').value.trim()&&!DEMO){showErr('Add your niche so the graphics fit your topic.');$('#niche').focus();return}
+  var brief={fileName:file?file.name:'sample clip',brand:$('#brand').value.trim(),niche:$('#niche').value.trim(),handle:$('#handle').value.trim(),
+    primary:$('#primary').value,accent:$('#accent').value,font:$('#font').value,style:val('style'),energy:val('energy'),
+    length:val('length'),hook:$('#hook').value.trim(),cta:$('#cta').value.trim(),music:$('#music').checked?'on':'off',notes:$('#notes').value.trim()};
+  var go=$('#go');
+  if(DEMO){runDemo(brief);return}
+  go.disabled=true;
+  var x=new XMLHttpRequest();
+  x.open('POST','/api/jobs');
+  x.setRequestHeader('X-Brief',encodeURIComponent(JSON.stringify(brief)));
+  x.upload.onprogress=function(ev){if(ev.lengthComputable)go.textContent='Uploading '+Math.round(ev.loaded/ev.total*100)+'%'};
+  x.onload=function(){
+    go.disabled=false;go.textContent='Edit my video';
+    var res=null;try{res=JSON.parse(x.responseText)}catch(err){}
+    if(x.status!==200||!res||!res.id){showErr((res&&res.error)||'Upload failed. Check the server is running and try again.');return}
+    openJob(res.id);loadHist();
+  };
+  x.onerror=function(){go.disabled=false;go.textContent='Edit my video';showErr('Could not reach the server. Start it and try again.')};
+  x.send(file);
+});
+
+/* job monitor */
+function mmss(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+function render(j){
+  $('#job').hidden=false;$('#form').hidden=true;
+  $('#jid').textContent='Job '+j.id;
+  $('#jtitle').textContent=(j.brief.brand||'Your video')+' · '+(j.brief.fileName||'');
+  $('#jpill').className='pill '+j.state;$('#jstate').textContent=STATE[j.state]||j.state;
+  var msg={editing:j.status||'Working',done:'Your edit is ready.',failed:'The editor stopped before a final video was made. The log in the job folder says why.',
+    stopped:'This edit is not running. Upload the clip again to restart it.',waiting:/login/.test(j.status)?j.status:'Clip and brief are saved, but the editor is not connected, so nothing is being edited.'}[j.state];
+  $('#jstat').textContent=msg;
+  $('#jbar').hidden=j.state!=='editing';$('#jstop').hidden=j.state!=='editing';
+  $('#jel').textContent=mmss(j.elapsed);
+  $('#jlook').textContent=LOOKS[j.brief.style]||'';$('#jniche').textContent=j.brief.niche||'';
+  $('#jpath').textContent=j.folder;
+  var done=j.state==='done';
+  $('#players').hidden=!done;$('#jnotes').hidden=!(done&&j.notes);
+  if(done){
+    var a=DEMO?'docs/demo/sample-raw.mp4':'/files/'+j.id+'/'+j.raw,b=DEMO?'docs/demo/sample-edit.mp4':'/files/'+j.id+'/'+j.final;
+    if($('#vraw').getAttribute('src')!==a)$('#vraw').setAttribute('src',a);
+    if($('#vfin').getAttribute('src')!==b)$('#vfin').setAttribute('src',b);
+    $('#jnotes').textContent=j.notes;
+  }
+}
+function poll(){
+  if(!current)return;
+  fetch('/api/jobs/'+current).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.id)return;
+    render(j);
+    if(j.state!=='editing'){clearInterval(timer);timer=null;loadHist()}
+  }).catch(function(){});
+}
+function openJob(id){current=id;clearInterval(timer);timer=setInterval(poll,3000);poll();window.scrollTo({top:0,behavior:'smooth'})}
+$('#jnew').addEventListener('click',function(){current=null;clearInterval(timer);$('#job').hidden=true;$('#form').hidden=false});
+$('#jstop').addEventListener('click',function(){if(DEMO){clearInterval(timer);timer=null;$('#job').hidden=true;$('#form').hidden=false;return}if(current)fetch('/api/jobs/'+current+'/stop',{method:'POST'}).then(poll)});
+
+/* demo: walk through the stages, then show the sample edit */
+function runDemo(brief){
+  var stages=['Transcribing','Cutting dead air and bad takes','Designing graphics','Rendering','Checking'],i=0,t0=Date.now();
+  var j={id:'demo',state:'editing',status:stages[0],brief:brief,raw:'',final:'',notes:'',elapsed:0,folder:'Demo: nothing was uploaded'};
+  render(j);window.scrollTo({top:0,behavior:'smooth'});
+  clearInterval(timer);
+  timer=setInterval(function(){
+    i++;j.elapsed=Math.round((Date.now()-t0)/1000);
+    if(i<stages.length){j.status=stages[i];render(j);return}
+    clearInterval(timer);timer=null;
+    fetch('docs/demo/example-notes.md').then(function(r){return r.text()}).catch(function(){return ''}).then(function(n){
+      j.state='done';j.notes='Sample result (the agency reel). In the real app this is your clip, edited.\n\n'+n;
+      j.brief=Object.assign({},brief,{fileName:'sample: agency reel'});
+      render(j);
+    });
+  },2200);
+}
+
+/* history */
+function loadHist(){
+  fetch('/api/jobs').then(function(r){return r.json()}).then(function(list){
+    var box=$('#hlist');box.textContent='';$('#hist').hidden=!list.length;
+    list.forEach(function(j){
+      var b=document.createElement('button');b.type='button';b.className='hrow';
+      var n=document.createElement('span');n.textContent=(j.brief.brand?j.brief.brand+' · ':'')+(j.brief.fileName||j.id);
+      var s=document.createElement('span');s.className='pill '+j.state;s.innerHTML='<i></i>';s.appendChild(document.createTextNode(STATE[j.state]||j.state));
+      var t=document.createElement('small');t.textContent=j.id.slice(0,8).replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3');
+      b.appendChild(n);b.appendChild(s);b.appendChild(t);
+      b.addEventListener('click',function(){openJob(j.id)});
+      box.appendChild(b);
+    });
+  }).catch(function(){});
+}
+if(!DEMO)loadHist();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+- Length: 57.7 s raw -> 58.5 s finished. Cut every pause and breath and kept the last take of each line; the extra length is the end card and follow animation.
+- Hook: "Run an entire agency inside Claude Code" on the first frame, with the agency map (Sales, Outreach, Content, Ads, Strategy, Proposals) building around Claude Code.
+- Graphics made for this script: a Claude Code terminal ticking off find clients / write the proposal / build the work / deliver, a "290 AI specialists" counter, a 165,000 GitHub stars card, agent cards for Outbound, Sales, Content, Instagram, Ads and Strategist, a cloud of 290 agents around "You", and the 16-page guide reveal.
+- Layout: full-face talking head with floating window cards in the top half; jump cuts hidden with punch-ins (1.00 / 1.12, 1.20 on the big lines).
+- Brand: black and gold, Geist captions, one serif-italic keyword per line.
+- Captions: 2-4 words, lower third, never over the eyes.
+- Sound: voice on top, soft pops on list items, clicks on UI moments, whooshes only on the reveal and the CTA.
+- Ending: comment-keyword CTA, then a follow card that a cursor clicks.
