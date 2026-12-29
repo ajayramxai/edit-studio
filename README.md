@@ -71,4 +71,9 @@ It runs on one machine and has no user accounts, so do not expose it to the inte
 
 ## Licence
 
-MIT
+© 2026 Ajay Ram / AchieverCoach Media. Free for non-commercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+- **You can** use, share and change the code for free, as long as you keep the `Required Notice` credit line from [LICENSE](LICENSE).
+- **You can't** sell it or use it commercially without my written permission: ajay@achievercoachmedia.com
+
+The demo videos and pictures in `docs/demo/` are not covered by this licence and may not be reused. All rights reserved.
